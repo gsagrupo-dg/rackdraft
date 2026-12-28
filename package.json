@@ -1,0 +1,21 @@
+{
+  "name": "rackdraft",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "vite --port 3000",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --check src/main.js && tsc --noEmit && vitest run"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "6.4.6",
+    "vitest": "4.1.12"
+  },
+  "dependencies": {
+    "docx": "^9.21.0"
+  }
+}

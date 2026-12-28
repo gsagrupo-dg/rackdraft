@@ -1,0 +1,8 @@
+node_modules
+dist/
+.DS_Store
+.env
+.env.*
+
+# Catálogos de fabricante: nunca se suben
+*.catalogo.json
