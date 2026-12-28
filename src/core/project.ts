@@ -4,7 +4,7 @@ import { defaultFamilyParams, validateFamilyParams } from './system-parameters';
 type Item = Record<string, any>;
 const TYPES = new Set(['rack', 'dock', 'guard', 'aisle', 'annotation']);
 const LAYERS = new Set(['estructura', 'cotas', 'circulacion', 'seguridad', 'anotaciones']);
-const SYSTEMS = new Set(['convencional', 'compacta', 'pushback', 'dinamica', 'shuttle', 'autoportante', 'cantilever', 'media', 'ligera', 'movil']);
+const SYSTEMS = new Set(['convencional', 'compacta', 'pushback', 'dinamica', 'shuttle', 'autoportante', 'cantilever', 'media', 'ligera', 'movil', 'dinamico', 'miniload', 'entreplanta']);
 const CATEGORIES = new Set(['todos', 'paletizacion', 'automatizado', 'picking', 'archivo']);
 const UNITS = new Set(['europalet', 'industrial', 'caja_euro', 'carga_larga', 'archivo']);
 const EQUIPMENT = new Set(['contrapesada', 'retractil', 'trilateral', 'transelevador', 'manual']);
@@ -114,6 +114,8 @@ export function parseProject(text: string): { components: Item[]; migrated: bool
       out.depthMm = Number(out.depthMm) || Math.round(Number(c.h) * OLD_MM_PER_PX.y);
       if (out.loadPerLevelKg === undefined || out.loadPerLevelKg === '') out.loadPerLevelKg = null;
     }
+    if (out.unit !== undefined && !UNITS.has(out.unit)) delete out.unit;
+    if (!(typeof out.unitLoadKg === 'number' && out.unitLoadKg > 0 && out.unitLoadKg <= 100_000)) delete out.unitLoadKg;
     out.rotated = out.rotated === true;
     return out;
   });

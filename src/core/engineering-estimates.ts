@@ -14,6 +14,9 @@ export interface LoadEstimateInput {
   clearanceMm: number;
 }
 
+/** Voladizo en fondo admitido por lado en paletización sobre largueros. Hipótesis a confirmar con el fabricante. */
+export const PALLET_OVERHANG_MM = 50;
+
 export interface LoadEstimate {
   unitsPerLevel: number | null;
   estimatedPositions: number | null;
@@ -40,12 +43,15 @@ export function estimateEngineeringLoad(input: LoadEstimateInput): LoadEstimate 
     ? unitsAcross(input.lengthMm, input.unitWidthMm, input.clearanceMm)
     : null;
   const unitDepthOk = Number.isFinite(input.unitDepthMm) && input.unitDepthMm > 0;
+  const palletOverLargueros = ['convencional', 'autoportante'].includes(input.systemId) && input.unitDepthMm >= 1000;
+  const overhangFits = palletOverLargueros && input.depthMm + 2 * PALLET_OVERHANG_MM >= input.unitDepthMm;
   const unitsDeep = dimensionsOk && !mobile && unitDepthOk
-    ? Math.floor(input.depthMm / (input.unitDepthMm + 40))
+    ? Math.max(Math.floor(input.depthMm / (input.unitDepthMm + 40)), overhangFits ? 1 : 0)
     : null;
+  const usesOverhang = overhangFits && input.depthMm < input.unitDepthMm;
   // Para archivo móvil se supone una bandeja por módulo y nivel. No se multiplica por caras;
   // el manual IM-55 no permite inferir el número de bandejas por cara del escenario.
-  const geometryFits = mobile || (unitsAcrossPerBay != null && unitsDeep != null && unitsDeep > 0);
+  const geometryFits = input.systemId !== 'entreplanta' && (mobile || (unitsAcrossPerBay != null && unitsDeep != null && unitsDeep > 0));
   const unitsPerLevel = !dimensionsOk || !geometryFits ? null : mobile
     ? input.modules
     : unitsAcrossPerBay! * unitsDeep! * input.modules * (input.layout === 'doble' ? 2 : 1);
@@ -57,11 +63,14 @@ export function estimateEngineeringLoad(input: LoadEstimateInput): LoadEstimate 
   const formula = mobile
     ? 'bandejas/nivel estimadas = módulos; carga solicitada/nivel = módulos × Q (kg/bandeja)'
     : 'posiciones/nivel estimadas = unidades a lo ancho × unidades en fondo × módulos × caras; carga solicitada/nivel = posiciones/nivel × Q (kg/unidad)';
-  const methodNote = mobile
+  const overhangNote = usesOverhang ? ` Se admite un voladizo del palet de hasta ${PALLET_OVERHANG_MM} mm por lado en fondo (hipótesis pendiente de confirmar).` : '';
+  const methodNote = input.systemId === 'entreplanta' ? 'La entreplanta requiere cálculo de forjado; no se estima carga por posiciones.' : mobile
     ? 'Hipótesis geométrica de una bandeja por módulo y nivel, sin duplicar caras. Debe confirmarse número real de bandejas, caras, bandejas compartidas, modelo y chasis.'
-    : 'Estimación geométrica con holgura transversal definida en el catálogo y 40 mm adicionales entre unidades en fondo. Revisar palet, apoyos, distribución, cara de carga y familia antes de ofertar.';
+    : 'Estimación geométrica con holgura transversal definida en el catálogo y 40 mm adicionales entre unidades en fondo. Revisar palet, apoyos, distribución, cara de carga y familia antes de ofertar.' + overhangNote;
   const pendingReason = !dimensionsOk
     ? 'Geometría incompleta o no válida; la demanda por nivel queda pendiente.'
+    : input.systemId === 'entreplanta'
+    ? 'Entreplanta: la carga de uso del forjado está pendiente de cálculo de ingeniería.'
     : !mobile && (!Number.isFinite(input.unitWidthMm) || input.unitWidthMm <= 0 || !unitDepthOk || !Number.isFinite(input.clearanceMm) || input.clearanceMm < 0)
       ? 'Faltan dimensiones válidas de la unidad de carga o una holgura no negativa; la demanda por nivel queda pendiente.'
       : !geometryFits

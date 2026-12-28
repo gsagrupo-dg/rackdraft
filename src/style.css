@@ -52,3 +52,24 @@
 .rack-plan-component .rack-plan-centerline{stroke:#7b8581;stroke-width:.7;stroke-dasharray:2 4;opacity:.6}
 .rack-plan-component .rack-plan-backgap{stroke:#172329;stroke-width:2.5;opacity:.9}
 .rack-plan-component.selected .rack-plan-footprint{fill:rgba(240,163,75,.24)}
+
+/* Edición tipo CAD */
+.edit-bar{display:flex;flex-wrap:wrap;gap:4px;padding:6px 12px;background:#152128;border-bottom:1px solid #2e3d44;flex:none}
+.edit-bar button,.edit-bar select{height:28px;padding:0 9px;background:#1c2a31;border:1px solid #34474e;border-radius:3px;color:#c5d0d0;font-size:11px}
+.edit-bar button:hover{background:#25363e}.edit-bar button.active{border-color:var(--amber);color:var(--amber)}
+.command-line{display:flex;align-items:center;gap:8px;padding:5px 12px;border-top:1px solid #2e3d44;background:#152128;font:11px var(--mono);color:var(--muted);flex:none}
+.command-line input{flex:1;min-width:120px;background:#101a20;border:1px solid #34474e;border-radius:3px;color:#eef2f0;padding:4px 8px}
+#cmdHint{color:var(--amber)}
+.canvas-wrap svg{touch-action:none}.canvas-hint{display:none}
+.edit-overlay line{stroke:var(--amber);stroke-width:1.5;stroke-dasharray:6 3;vector-effect:non-scaling-stroke;pointer-events:none}
+.edit-overlay text{fill:#fff;font:13px var(--mono);paint-order:stroke;stroke:#101820;stroke-width:4px}
+.edit-overlay rect{fill:rgba(111,195,255,.12);stroke:#6fc3ff;vector-effect:non-scaling-stroke}
+.edit-overlay rect.crossing{fill:rgba(128,201,151,.12);stroke:var(--green);stroke-dasharray:5 3}
+.array-dialog{background:#172329;color:#eef2f0;border:1px solid #34474e;border-radius:6px}
+.array-dialog label{display:flex;justify-content:space-between;gap:16px;margin:8px 0;font-size:12px}
+.array-dialog input{width:100px}.array-dialog menu{display:flex;justify-content:flex-end;gap:8px;padding:0}
+.array-dialog button{padding:6px 14px;background:#25363e;border-radius:3px}
+.inspector.no-selection .inspector-scroll,.inspector.no-selection .inspector-actions,.inspector.no-selection .selection-card{visibility:hidden}
+/* Pantallas estrechas */
+@media (max-width:1180px){body{min-width:0}.project-meta>span,.project-meta small,.brand-sub,.avatar{display:none}.brand-block{width:auto;margin-right:12px}.project-meta{padding-left:8px;min-width:0}.project-meta input{width:100%;min-width:0}.canvas-zone{min-width:0}.canvas-header{overflow-x:auto}.left-rail{overflow-y:auto;width:72px}.inspector{position:fixed;right:0;top:68px;bottom:0;z-index:5;width:290px}}
+#prop-unit{display:block;width:100%;margin-top:5px;padding:7px;background:#101a20;border:1px solid #34474e;border-radius:3px;color:#eef2f0;font-size:11px}

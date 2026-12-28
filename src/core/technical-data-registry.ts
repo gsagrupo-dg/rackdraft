@@ -1,6 +1,6 @@
 export const ENGINEERING_FAMILY_IDS = [
   'convencional', 'compacta', 'pushback', 'dinamica', 'shuttle',
-  'autoportante', 'cantilever', 'media', 'ligera', 'movil',
+  'autoportante', 'cantilever', 'media', 'ligera', 'movil', 'dinamico', 'miniload', 'entreplanta',
 ] as const;
 
 export type EngineeringFamilyId = (typeof ENGINEERING_FAMILY_IDS)[number];

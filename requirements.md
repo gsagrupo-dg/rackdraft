@@ -4,9 +4,9 @@
 Aplicación web en español para que el técnico prepare una oferta de diseño e implantación de sistemas de almacenamiento, edite planos y genere una memoria técnica y desglose de cantidades/pesos. El proyecto preliminar podrá continuar en ingeniería después de la aprobación comercial. No incluir precios.
 
 ## Alcance funcional
-- Mantener las diez familias identificadas en el catálogo y el ZIP: convencional, compacta, push-back, dinámica, shuttle, autoportante, cantilever, media carga, ligera/picking y estantería móvil de archivo.
+- Mantener las trece familias identificadas en el catálogo y el ZIP: convencional, compacta, push-back, dinámica, shuttle, autoportante, cantilever, media carga, ligera/picking y estantería móvil de archivo.
 - Conservar el plano editable en mm: nave, racks, pasillos, muelles, protecciones, cotas y anotaciones; ofrecer planta, alzado y perfil.
-- Permitir elegir cualquiera de las diez familias como herramienta de dibujo, colocar múltiples sistemas en el plano sin sobrescribir otros elementos y editar cada sistema de forma independiente.
+- Permitir elegir cualquiera de las trece familias como herramienta de dibujo, colocar múltiples sistemas en el plano sin sobrescribir otros elementos y editar cada sistema de forma independiente.
 - Al seleccionar un sistema, ofrecer parámetros de geometría generales (módulos, niveles, altura, profundidad, primera cota y paso entre niveles cuando aplique) y opciones específicas de su familia; la descripción generada debe reflejar la configuración guardada.
 - Permitir seleccionar y mover elementos con el cursor en planta, y cambiar sus parámetros en el inspector; familia, propiedades y posición deben sobrevivir a guardar, exportar e importar el proyecto.
 - Conservar las herramientas de pasillos, muelles, protecciones, cotas y anotaciones, además de configurar el cajetín (título, cliente, revisión, tolerancias, responsable) y la escala. Si la escala manual no cabe, advertir y no sustituirla en silencio.
@@ -27,7 +27,7 @@ Aplicación web en español para que el técnico prepare una oferta de diseño e
 - Guardar en el proyecto los datos de entrada, parámetros de estimación y referencias versionadas necesarias para reproducir las cifras.
 
 ## Ruta de validación técnica
-- Mantener las diez familias disponibles para diseño e implantación preliminar. Desarrollar y habilitar la verificación estructural por familia, comenzando por rack APR; ninguna fórmula APR se reutiliza como capacidad de otra familia.
+- Mantener las trece familias disponibles para diseño e implantación preliminar. Desarrollar y habilitar la verificación estructural por familia, comenzando por rack APR; ninguna fórmula APR se reutiliza como capacidad de otra familia.
 - El inventario documental y una referencia extraída no equivalen a dato de fabricante verificado. Cada dato técnico estructurado debe enlazar una ruta exacta de fuente y registrar fabricante, modelo, documento/edición, página/tabla, componente, magnitud y base de unidad, configuración, condiciones, limitaciones, huella del original y revisor/fecha. Ausencias quedan `null`/pendientes.
 - Solo una revisión explícita puede promover un registro de «pendiente» a «dato de fabricante verificado». Coincidencia nominal, OCR, presencia en el ZIP o cumplimiento de campos por sí solos no lo verifican. Datos incompletos, incompatibles o fuera de dominio no alimentan estimaciones.
 - Para iniciar un cálculo APR, el expediente por configuración debe exigir, como mínimo: unidad de carga, masa y dimensiones; distribución/posición de carga; geometría y niveles; fabricante/modelos de montantes, vigas, uniones y arriostramientos; materiales; placas base/anclajes; equipo de manutención; emplazamiento y acciones aplicables; y datos de losa/apoyo dentro del alcance. Cada dato incluye unidad, procedencia y responsable; los faltantes bloquean el cálculo.

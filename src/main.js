@@ -14,6 +14,7 @@ import { familyLoadReferencesFor } from './core/family-load-references';
 import { summarizeTechnicalRegistry, technicalDatumRecords } from './core/technical-data-registry';
 import { renderTechnicalReportHtml, buildTechnicalReportDocx } from './core/technical-report-export';
 import technicalSources from './data/technical-sources.json';
+import { initEditor } from './editor';
 import './style.css';
 
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -52,6 +53,8 @@ let autosaveEnabled = true;
 const state = {
   activeTool: 'select',
   selectedId: 'rack-a',
+  selectedIds: ['rack-a'],
+  viewBox: null,
   activeLayer: 'estructura',
   hiddenLayers: {},
   view: 'Planta',
@@ -60,10 +63,10 @@ const state = {
   snap: true,
   layersOpen: false,
   components: [
-    { id: 'rack-a', type: 'rack', code: 'R-01', x: 120, y: 150, w: 1, h: 1, bays: 3, backToBack: false, systemType: 'convencional', lengthMm: 2700, depthMm: 1100, heightMm: 4200, levels: 3, loadPerLevelKg: null, load: 'Carga admisible pendiente', color: '#d18a3e', layer: 'estructura', label: 'Alineación rack' },
-    { id: 'rack-b', type: 'rack', code: 'R-02', x: 120, y: 405, w: 1, h: 1, bays: 3, backToBack: false, systemType: 'convencional', lengthMm: 2700, depthMm: 1100, heightMm: 4200, levels: 3, loadPerLevelKg: null, load: 'Carga admisible pendiente', color: '#d18a3e', layer: 'estructura', label: 'Alineación rack' },
-    { id: 'rack-c', type: 'rack', code: 'R-03', x: 600, y: 150, w: 1, h: 1, bays: 3, backToBack: false, systemType: 'convencional', lengthMm: 2340, depthMm: 1100, heightMm: 4200, levels: 3, loadPerLevelKg: null, load: 'Carga admisible pendiente', color: '#d18a3e', layer: 'estructura', label: 'Alineación rack' },
-    { id: 'rack-d', type: 'rack', code: 'R-04', x: 600, y: 405, w: 1, h: 1, bays: 3, backToBack: false, systemType: 'convencional', lengthMm: 2340, depthMm: 1100, heightMm: 4200, levels: 3, loadPerLevelKg: null, load: 'Carga admisible pendiente', color: '#d18a3e', layer: 'estructura', label: 'Alineación rack' },
+    { id: 'rack-a', type: 'rack', code: 'R-01', x: 120, y: 150, w: 1, h: 1, bays: 3, backToBack: false, systemType: 'convencional', lengthMm: 2700, depthMm: 1100, heightMm: 4200, levels: 3, loadPerLevelKg: null, load: 'Carga admisible pendiente', color: '#d18a3e', layer: 'estructura', label: 'Alineación rack', unit: 'europalet' },
+    { id: 'rack-b', type: 'rack', code: 'R-02', x: 120, y: 405, w: 1, h: 1, bays: 3, backToBack: false, systemType: 'convencional', lengthMm: 2700, depthMm: 1100, heightMm: 4200, levels: 3, loadPerLevelKg: null, load: 'Carga admisible pendiente', color: '#d18a3e', layer: 'estructura', label: 'Alineación rack', unit: 'europalet' },
+    { id: 'rack-c', type: 'rack', code: 'R-03', x: 600, y: 150, w: 1, h: 1, bays: 3, backToBack: false, systemType: 'convencional', lengthMm: 2340, depthMm: 1100, heightMm: 4200, levels: 3, loadPerLevelKg: null, load: 'Carga admisible pendiente', color: '#d18a3e', layer: 'estructura', label: 'Alineación rack', unit: 'europalet' },
+    { id: 'rack-d', type: 'rack', code: 'R-04', x: 600, y: 405, w: 1, h: 1, bays: 3, backToBack: false, systemType: 'convencional', lengthMm: 2340, depthMm: 1100, heightMm: 4200, levels: 3, loadPerLevelKg: null, load: 'Carga admisible pendiente', color: '#d18a3e', layer: 'estructura', label: 'Alineación rack', unit: 'europalet' },
     { id: 'aisle-a', type: 'aisle', code: 'PA-01', x: 120, y: 225, w: 1, h: 1, lengthMm: 8370, depthMm: 3200, aisleWidthMm: 3200, levels: 1, color: '#5bc0be', layer: 'circulacion', label: 'Pasillo de maniobra' },
     { id: 'dock', type: 'dock', code: 'M-01', x: 1040, y: 160, w: 60, h: 70, levels: 1, load: 'Carga / descarga', color: '#5bc0be', layer: 'circulacion', label: 'Muelle de carga' },
     { id: 'guard', type: 'guard', code: 'P-01', x: 1040, y: 340, w: 40, h: 30, levels: 1, load: 'Protección', color: '#e0b24d', layer: 'seguridad', label: 'Protección de esquina' },
@@ -107,7 +110,7 @@ app.innerHTML = `
       <main class="canvas-zone">
         <div class="canvas-header">
           <div class="view-tabs"><button class="view-tab active" data-view="Planta">01&nbsp;&nbsp; Planta</button><button class="view-tab" data-view="Alzado">02&nbsp;&nbsp; Alzado</button><button class="view-tab" data-view="Perfil">03&nbsp;&nbsp; Perfil</button></div>
-          <div class="room-tools">Nave <input id="roomLength" type="number" min="1" step="0.5" aria-label="Largo de la nave en metros" /> × <input id="roomWidth" type="number" min="1" step="0.5" aria-label="Ancho de la nave en metros" /> m <span id="roomStatus"></span></div><div class="canvas-tools"><button class="mini-btn" data-action="fit">Ajustar</button><span class="tiny-divider"></span><button class="zoom-btn" data-action="zoom-out">−</button><span class="zoom-value">100%</span><button class="zoom-btn" data-action="zoom-in">+</button><span class="tiny-divider"></span><button class="mini-btn grid-switch active" data-action="grid">▦ Rejilla</button><button class="mini-btn snap-switch active" data-action="snap">⌁ Snap</button></div>
+          <div class="room-tools">Nave <input id="roomLength" type="number" min="1" step="0.5" aria-label="Largo de la nave en metros" /> × <input id="roomWidth" type="number" min="1" step="0.5" aria-label="Ancho de la nave en metros" /> m <span id="roomStatus"></span></div><div class="canvas-tools"><button class="mini-btn" data-action="fit">Ajustar</button><span class="tiny-divider"></span><button class="zoom-btn" data-action="zoom-out">−</button><button class="zoom-btn" data-action="zoom-in">+</button><span class="tiny-divider"></span><button class="mini-btn grid-switch active" data-action="grid">▦ Rejilla</button><button class="mini-btn snap-switch active" data-action="snap">⌁ Snap</button></div>
         </div>
         <div class="canvas-wrap" id="canvasWrap">
           <svg id="drawingCanvas" viewBox="0 0 1200 640" role="img" aria-label="Plano técnico de almacenaje industrial">
@@ -138,7 +141,7 @@ app.innerHTML = `
         <div class="inspector-scroll">
           <section class="form-section"><div class="section-title">Identificación</div><label>Identificador<input id="prop-code" value="R-01" /></label><label>Descripción<input id="prop-label" value="Alineación rack" /></label></section>
           <section class="form-section"><div class="section-title">Geometría</div><label id="system-family-label">Familia de almacenaje<select id="prop-system">${engineeringCatalog.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></label><div id="family-fields" class="family-fields"></div><div class="field-grid"><label>Longitud L<input id="prop-length" type="number" min="900" max="15000" step="50" value="2700" /><em>mm</em></label><label>Módulos<input id="prop-bays" type="number" min="1" max="100" step="1" value="1" /><em>uds</em></label><label>Doble fila<input id="prop-double" type="checkbox" /></label><label>Girado 90°<input id="prop-rotated" type="checkbox" /></label><label>Cota 1er nivel<input id="prop-first" type="number" min="100" step="50" /><em>mm</em></label><label>Paso niveles<input id="prop-pitch" type="number" min="100" step="50" /><em>mm</em></label><label>Profundidad D<input id="prop-depth" type="number" min="400" max="10000" step="50" value="1100" /><em>mm</em></label><label>Niveles<input id="prop-levels" type="number" min="1" max="20" step="1" value="3" /><em>uds</em></label><label>Altura total<input id="prop-height" type="number" min="100" max="35000" step="100" value="4200" /><em>mm</em></label></div><div class="hint-line">Dimensiones preliminares · <span>verificar con fabricante</span></div></section>
-          <section class="form-section"><div class="section-title">Prestaciones</div><label>Carga declarada por nivel<div class="input-with-suffix"><input id="prop-load" type="number" min="0" max="100000" step="50" placeholder="Sin dato" /><span>kg</span></div></label><small class="muted">No representa carga admisible del rack.</small><label>Material<span class="select-like">Pendiente de fabricante</span></label></section>
+          <section class="form-section"><div class="section-title">Prestaciones</div><label>Carga declarada por nivel<div class="input-with-suffix"><input id="prop-load" type="number" min="0" max="100000" step="50" placeholder="Sin dato" /><span>kg</span></div></label><small class="muted">No representa carga admisible del rack.</small><label>Unidad de carga<select id="prop-unit"><option value="">Sin definir</option><option value="europalet">Europalet 800 × 1200</option><option value="industrial">Palet industrial 1000 × 1200</option><option value="caja_euro">Caja Eurobox 600 × 400</option><option value="carga_larga">Perfil / haz largo</option><option value="archivo">Bandeja de archivo</option></select></label><label>Masa por unidad Q<div class="input-with-suffix"><input id="prop-unit-load" type="number" min="0" max="100000" step="10" placeholder="Sin dato" /><span>kg</span></div></label><label>Material<span class="select-like">Pendiente de fabricante</span></label></section>
           <section class="form-section"><div class="section-title">Capa y representación</div><label>Capa<span class="select-like"><span class="layer-dot structure"></span>Estructura</span></label><label>Color<div class="color-row"><input id="prop-color" type="color" aria-label="Color del elemento" value="#d18a3e" /><span id="prop-color-value" class="mono">#D18A3E</span></div></label></section>
           <section class="notes-section"><div class="section-title">Notas técnicas</div><textarea id="prop-notes">Anteproyecto. Cargas admisibles, masa, perfiles, anclajes y holguras pendientes de fabricante e ingeniería.</textarea></section>
         </div>
@@ -166,7 +169,7 @@ app.innerHTML = `
       <div class="engineering-card">
         <div class="engineering-head"><div><span class="eyebrow amber">PREDIMENSIONADO PRELIMINAR</span><h2 id="engineeringTitle">Sistemas de almacenaje y racks</h2><p>Elige una familia y define geometría. Las capacidades y holguras requieren fuente y revisión de ingeniería.</p></div><button class="close-inspector" data-action="close-engineering">×</button></div>
         <div class="engineering-body">
-          <div class="catalog-toolbar"><div class="catalog-filters"><button class="catalog-filter active" data-eng-category="todos">Todos <span>10</span></button><button class="catalog-filter" data-eng-category="paletizacion">Paletización</button><button class="catalog-filter" data-eng-category="automatizado">Automatizados</button><button class="catalog-filter" data-eng-category="picking">Picking</button></div><span class="mono muted" id="eng-system-code">ALM-01 · FIFO / Selectivo</span></div>
+          <div class="catalog-toolbar"><div class="catalog-filters"><button class="catalog-filter active" data-eng-category="todos">Todos <span>13</span></button><button class="catalog-filter" data-eng-category="paletizacion">Paletización</button><button class="catalog-filter" data-eng-category="automatizado">Automatizados</button><button class="catalog-filter" data-eng-category="picking">Picking</button></div><span class="mono muted" id="eng-system-code">ALM-01 · FIFO / Selectivo</span></div>
           <div class="system-catalog" id="systemCatalog"></div>
           <div class="engineering-workbench">
             <section class="engineering-controls"><div class="eng-section-head"><span class="eyebrow">ESCENARIOS TIPO</span><span class="mono muted" id="eng-system-summary"></span></div><div class="preset-grid" id="presetGrid"></div><div class="eng-section-head"><span class="eyebrow">GEOMETRÍA Y CARGA</span><span class="mono muted">mm / kg</span></div><div class="eng-fields"><label>Longitud L<input type="number" data-eng-param="L" min="900" step="50"><em>mm</em></label><label>Altura H<input type="number" data-eng-param="H" min="1800" step="100"><em>mm</em></label><label>Profundidad P<input type="number" data-eng-param="P" min="400" step="50"><em>mm</em></label><label>Niveles N<input type="number" data-eng-param="N" min="2" step="1"><em>uds</em></label><label>Módulos M<input type="number" data-eng-param="M" min="1" step="1"><em>uds</em></label><label>Masa mercancía declarada Q<input type="number" data-eng-param="Q" min="0" step="10" placeholder="Sin dato"><em>kg</em></label></div><label class="eng-select-label">Unidad de carga<select data-eng-param="unit"><option value="europalet">Europalet EPAL · 800 × 1200</option><option value="industrial">Palet industrial · 1000 × 1200</option><option value="caja_euro">Caja Eurobox · 600 × 400</option><option value="carga_larga">Perfil / haz largo</option></select></label><label class="eng-select-label">Equipo y gálibo<select data-eng-param="equip"><option value="contrapesada">Carretilla contrapesada · gálibo pendiente</option><option value="retractil">Carretilla retráctil · gálibo pendiente</option><option value="trilateral">Trilateral VNA · gálibo pendiente</option><option value="transelevador">Transelevador AS/RS · gálibo pendiente</option><option value="manual">Operario / carro · gálibo pendiente</option></select></label><label class="eng-select-label">Disposición<select data-eng-param="layout"><option value="doble">Doble / bloque enfrentado</option><option value="simple">Simple / adosada a muro</option></select></label></section>
@@ -265,6 +268,8 @@ async function importProjectFile(input) {
     document.querySelector('#projectName').value = name;
     state.components = components.map(sizeItem);
     state.selectedId = state.components[0]?.id ?? null;
+    state.selectedIds = state.selectedId ? [state.selectedId] : [];
+    state.viewBox = null;
     renderComponents();
     selectComponent(state.selectedId);
     updateComponentCount();
@@ -278,8 +283,9 @@ async function importProjectFile(input) {
   input.value = '';
 }
 
+// La instantánea incluye todo el proyecto: deshacer nunca mezcla dos proyectos.
 function snapshotComponents() {
-  return JSON.stringify(state.components);
+  return JSON.stringify({ components: state.components, projectName, meta, engineering: state.engineering });
 }
 
 function updateHistoryButtons() {
@@ -302,13 +308,14 @@ function updateComponentCount() {
 }
 
 function restoreComponents(snapshot) {
-  state.components = JSON.parse(snapshot);
-  if (!state.components.some(c => c.id === state.selectedId)) {
-    state.selectedId = state.components[0]?.id ?? null;
-  }
-  renderComponents();
-  if (state.selectedId) selectComponent(state.selectedId);
-  updateComponentCount();
+  const data = JSON.parse(snapshot);
+  state.components = data.components;
+  projectName = data.projectName;
+  meta = data.meta;
+  state.engineering = data.engineering;
+  fillMetaInputs();
+  document.querySelector('#projectName').value = projectName;
+  refreshSelection();
 }
 
 function undo() {
@@ -327,7 +334,17 @@ function redo() {
   showToast('Cambio rehecho');
 }
 
+function refreshSelection() {
+  state.selectedIds = state.selectedIds.filter(id => state.components.some(c => c.id === id));
+  if (!state.selectedIds.includes(state.selectedId)) state.selectedId = state.selectedIds[0] ?? null;
+  document.querySelector('.inspector').classList.toggle('no-selection', !state.selectedId);
+  if (state.selectedId) selectComponent(state.selectedId);
+  else renderComponents();
+  updateComponentCount();
+}
+const heightLabel = c => (c.heightMm == null ? 'pendiente' : `${c.heightMm} mm`);
 function componentDimensions(c) {
+  if (c.type === 'dock' || c.type === 'guard') return { lengthMm: Math.round(c.w / PX_PER_MM), depthMm: Math.round(c.h / PX_PER_MM), heightMm: 0, loadPerLevelKg: null };
   const loadValue = typeof c.loadPerLevelKg === 'number' && Number.isFinite(c.loadPerLevelKg) && c.loadPerLevelKg > 0
     ? c.loadPerLevelKg
     : null;
@@ -359,6 +376,11 @@ function planItems() {
 }
 function drawRow(c) {
   const d = componentDimensions(c), auto = defaultLevels(d.heightMm, c.levels);
+  const pending = c.heightMm == null;
+  if (pending) {
+    const heightMm = (c.levels + 1) * 350, step = defaultLevels(heightMm, c.levels);
+    return { code: c.code, systemType: c.systemType, bays: c.bays, bayClearMm: d.lengthMm, depthMm: d.depthMm, levels: c.levels, backToBack: c.backToBack === true, heightMm, heightPending: true, ...step };
+  }
   return { code: c.code, systemType: c.systemType, bays: c.bays, bayClearMm: d.lengthMm, depthMm: d.depthMm, levels: c.levels, backToBack: c.backToBack === true,
     heightMm: d.heightMm, firstLevelMm: c.firstLevelMm ?? auto.firstLevelMm, levelPitchMm: c.levelPitchMm ?? auto.levelPitchMm };
 }
@@ -382,14 +404,14 @@ function componentMarkup(c) {
   return flatMarkup(c);
 }
 function flatMarkup(c) {
-  const selectedClass = c.id === state.selectedId ? ' selected' : '';
+  const selectedClass = state.selectedIds.includes(c.id) ? ' selected' : '';
   if (c.type === 'aisle') {
     const box = componentViewBox(c), dimensions = componentDimensions(c), midY = box.y + box.h / 2;
-    return `<g class="component aisle-component${selectedClass}" data-id="${c.id}" tabindex="0"><title>${esc(c.code)} · ${esc(c.label)} · ${dimensions.lengthMm} × ${dimensions.depthMm} mm</title><rect class="component-hit" x="${box.x - 7}" y="${box.y - 7}" width="${box.w + 14}" height="${box.h + 14}"/><rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="2" fill="rgba(91,192,190,.11)" stroke="#5bc0be" stroke-width="1.5" stroke-dasharray="6 4"/><path d="M${box.x + 8} ${midY} H${box.x + box.w - 8}" stroke="#5bc0be" stroke-width="1" stroke-dasharray="12 6"/><text x="${box.x + box.w / 2}" y="${midY + 4}" text-anchor="middle" fill="#8bd5d0" font-family="monospace" font-size="10">${esc(c.label.toUpperCase())} · ${dimensions.depthMm.toLocaleString('es-ES')} mm</text><text x="${box.x + 6}" y="${box.y - 6}" fill="#e9b15d" font-family="monospace" font-size="9">${esc(c.code)}</text>${c.id === state.selectedId ? `<rect class="selection-box" x="${box.x - 3}" y="${box.y - 3}" width="${box.w + 6}" height="${box.h + 6}"/>` : ''}</g>`;
+    return `<g class="component aisle-component${selectedClass}" data-id="${c.id}" tabindex="0"><title>${esc(c.code)} · ${esc(c.label)} · ${dimensions.lengthMm} × ${dimensions.depthMm} mm</title><rect class="component-hit" x="${box.x - 7}" y="${box.y - 7}" width="${box.w + 14}" height="${box.h + 14}"/><rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="2" fill="rgba(91,192,190,.11)" stroke="#5bc0be" stroke-width="1.5" stroke-dasharray="6 4"/><path d="M${box.x + 8} ${midY} H${box.x + box.w - 8}" stroke="#5bc0be" stroke-width="1" stroke-dasharray="12 6"/><text x="${box.x + box.w / 2}" y="${midY + 4}" text-anchor="middle" fill="#8bd5d0" font-family="monospace" font-size="10">${esc(c.label.toUpperCase())} · ${dimensions.depthMm.toLocaleString('es-ES')} mm</text><text x="${box.x + 6}" y="${box.y - 6}" fill="#e9b15d" font-family="monospace" font-size="9">${esc(c.code)}</text>${state.selectedIds.includes(c.id) ? `<rect class="selection-box" x="${box.x - 3}" y="${box.y - 3}" width="${box.w + 6}" height="${box.h + 6}"/>` : ''}</g>`;
   }
   if (c.type === 'annotation') {
     const box = componentViewBox(c), cx = box.x + 9, cy = box.y + 10;
-    return `<g class="component annotation-component${selectedClass}" data-id="${c.id}" tabindex="0"><title>${esc(c.code)} · ${esc(c.label)}</title><rect class="component-hit" x="${box.x - 8}" y="${box.y - 8}" width="${Math.max(150, box.w + 16)}" height="${Math.max(32, box.h + 16)}"/><circle cx="${cx}" cy="${cy}" r="9" fill="#1b282e" stroke="#f0a34b" stroke-width="1.5"/><text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#f0a34b" font-family="monospace" font-size="9">N</text><path d="M${cx + 9} ${cy} H${box.x + 24}" stroke="#c28d4c" stroke-width="1"/><text x="${box.x + 28}" y="${cy + 4}" fill="#e9b15d" font-family="Inter, sans-serif" font-size="11">${esc(c.label)}</text><text x="${box.x + 28}" y="${cy + 17}" fill="#82969a" font-family="monospace" font-size="8">${esc(c.code)}</text>${c.id === state.selectedId ? `<rect class="selection-box" x="${box.x - 3}" y="${box.y - 3}" width="${Math.max(155, box.w + 6)}" height="${Math.max(37, box.h + 6)}"/>` : ''}</g>`;
+    return `<g class="component annotation-component${selectedClass}" data-id="${c.id}" tabindex="0"><title>${esc(c.code)} · ${esc(c.label)}</title><rect class="component-hit" x="${box.x - 8}" y="${box.y - 8}" width="${Math.max(150, box.w + 16)}" height="${Math.max(32, box.h + 16)}"/><circle cx="${cx}" cy="${cy}" r="9" fill="#1b282e" stroke="#f0a34b" stroke-width="1.5"/><text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#f0a34b" font-family="monospace" font-size="9">N</text><path d="M${cx + 9} ${cy} H${box.x + 24}" stroke="#c28d4c" stroke-width="1"/><text x="${box.x + 28}" y="${cy + 4}" fill="#e9b15d" font-family="Inter, sans-serif" font-size="11">${esc(c.label)}</text><text x="${box.x + 28}" y="${cy + 17}" fill="#82969a" font-family="monospace" font-size="8">${esc(c.code)}</text>${state.selectedIds.includes(c.id) ? `<rect class="selection-box" x="${box.x - 3}" y="${box.y - 3}" width="${Math.max(155, box.w + 6)}" height="${Math.max(37, box.h + 6)}"/>` : ''}</g>`;
   }
   if (c.type === 'rack') {
     if (state.view === 'Planta') return planRackMarkup(c, selectedClass);
@@ -416,7 +438,7 @@ function flatMarkup(c) {
       : family==='movil' ? `<path d="M${c.x} ${c.y+4} H${c.x+c.w} M${c.x} ${c.y+c.h-4} H${c.x+c.w}" stroke="#5bc0be" stroke-width="3"/><text x="${c.x+c.w/2}" y="${c.y+c.h/2+4}" text-anchor="middle" fill="#5bc0be" font-size="9">CARRILES · ${c.familyParams?.chasis ?? '—'} CHASIS</text>`
       : family==='cantilever' ? Array.from({length:c.bays+1},(_,i)=>`<path d="M${c.x+i*c.w/c.bays} ${c.y+3} v${c.h-6} m-5 0 h10" stroke="#e0b24d" stroke-width="2"/>`).join('')
       : ['media','ligera'].includes(family) ? Array.from({length:c.levels},(_,i)=>`<path d="M${c.x+5} ${c.y+(i+1)*c.h/(c.levels+1)} H${c.x+c.w-5}" stroke="#5bc0be" stroke-width="1.5"/>`).join('') : '';
-    return `<g class="component rack-component${selectedClass}" data-id="${c.id}" style="--system-color:${esc(c.color || '#d18a3e')}" tabindex="0"><title>${esc(c.code)} · ${dimensions.lengthMm} × ${dimensions.depthMm} × ${dimensions.heightMm} mm · ${c.levels} niveles · ${loadLabel}</title><rect class="component-hit" x="${c.x-8}" y="${c.y-8}" width="${c.w+16}" height="${c.h+16}"/><path class="rack-frame" d="M${c.x} ${c.y+c.h} V${c.y} M${c.x+c.w} ${c.y+c.h} V${c.y} M${c.x} ${c.y+c.h-8} H${c.x+c.w} ${beams}"/><path class="rack-brace" d="M${c.x+8} ${c.y+10} L${c.x+c.w/2} ${c.y+c.h-9} M${c.x+c.w/2} ${c.y+10} L${c.x+c.w-8} ${c.y+c.h-9}"/>${pallets}${symbols}<rect class="component-label-bg" x="${c.x+8}" y="${c.y-27}" width="136" height="18" rx="2"/><text class="component-label" x="${c.x+14}" y="${c.y-14}">${esc(c.code)} · ${esc(familyName)}</text>${c.id === state.selectedId ? `<rect class="selection-box" x="${c.x-10}" y="${c.y-10}" width="${c.w+20}" height="${c.h+20}"/><circle class="handle" cx="${c.x-10}" cy="${c.y-10}" r="4"/><circle class="handle" cx="${c.x+c.w+10}" cy="${c.y+c.h+10}" r="4"/>` : ''}</g>`;
+    return `<g class="component rack-component${selectedClass}" data-id="${c.id}" style="--system-color:${esc(c.color || '#d18a3e')}" tabindex="0"><title>${esc(c.code)} · ${dimensions.lengthMm} × ${dimensions.depthMm} mm · H ${heightLabel(c)} · ${c.levels} niveles · ${loadLabel}</title><rect class="component-hit" x="${c.x-8}" y="${c.y-8}" width="${c.w+16}" height="${c.h+16}"/><path class="rack-frame" d="M${c.x} ${c.y+c.h} V${c.y} M${c.x+c.w} ${c.y+c.h} V${c.y} M${c.x} ${c.y+c.h-8} H${c.x+c.w} ${beams}"/><path class="rack-brace" d="M${c.x+8} ${c.y+10} L${c.x+c.w/2} ${c.y+c.h-9} M${c.x+c.w/2} ${c.y+10} L${c.x+c.w-8} ${c.y+c.h-9}"/>${pallets}${symbols}<rect class="component-label-bg" x="${c.x+8}" y="${c.y-27}" width="136" height="18" rx="2"/><text class="component-label" x="${c.x+14}" y="${c.y-14}">${esc(c.code)} · ${esc(familyName)}</text>${state.selectedIds.includes(c.id) ? `<rect class="selection-box" x="${c.x-10}" y="${c.y-10}" width="${c.w+20}" height="${c.h+20}"/><circle class="handle" cx="${c.x-10}" cy="${c.y-10}" r="4"/><circle class="handle" cx="${c.x+c.w+10}" cy="${c.y+c.h+10}" r="4"/>` : ''}</g>`;
   }
   if (c.type === 'dock') return `<g class="component dock-component${selectedClass}" data-id="${c.id}"><rect class="component-hit" x="${c.x-8}" y="${c.y-8}" width="${c.w+16}" height="${c.h+16}"/><rect class="dock-shape" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="2"/><path d="M${c.x+c.w*.15} ${c.y+c.h*.16} H${c.x+c.w*.85} M${c.x+c.w*.15} ${c.y+c.h*.31} H${c.x+c.w*.85} M${c.x+c.w*.15} ${c.y+c.h*.46} H${c.x+c.w*.85}"/><path class="dock-arrow" d="M${c.x+c.w/2} ${c.y+c.h*.82} v-${c.h*.22} m0 0 -8 8 m8-8 8 8"/><text x="${c.x+c.w/2}" y="${c.y+c.h*.9}" text-anchor="middle">MUELLE</text><rect class="component-label-bg" x="${c.x+8}" y="${c.y-27}" width="72" height="18" rx="2"/><text class="component-label" x="${c.x+14}" y="${c.y-14}">${esc(c.code)}</text></g>`;
   return `<g class="component guard-component${selectedClass}" data-id="${c.id}"><rect class="component-hit" x="${c.x-8}" y="${c.y-8}" width="${c.w+16}" height="${c.h+16}"/><rect class="guard-shape" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="3"/><path d="M${c.x+c.w*.22} ${c.y+c.h*.17}v${c.h*.66} M${c.x+c.w*.5} ${c.y+c.h*.17}v${c.h*.66} M${c.x+c.w*.78} ${c.y+c.h*.17}v${c.h*.66}"/><text x="${c.x+c.w/2}" y="${c.y+c.h/2+4}" text-anchor="middle">PROTECCIÓN</text><rect class="component-label-bg" x="${c.x+8}" y="${c.y-27}" width="72" height="18" rx="2"/><text class="component-label" x="${c.x+14}" y="${c.y-14}">${esc(c.code)}</text></g>`;
@@ -437,7 +459,7 @@ function planRackMarkup(c, selectedClass) {
     : `<path d="M${box.x + 4} ${box.y + box.h / 2} H${box.x + box.w - 4}" class="rack-plan-row"/>`;
   const labelY = Math.max(12, box.y - 8);
   const label = `${esc(c.code)} · ${esc(engineeringSystemNames[c.systemType] || 'Convencional')} · ${modules} mod. · ${dimensions.lengthMm} × ${dimensions.depthMm} mm`;
-  return `<g class="component rack-component rack-plan-component${selectedClass}" data-id="${c.id}" style="--system-color:${esc(c.color || '#d18a3e')}" tabindex="0" role="button" aria-label="${label}"><title>${label} · huella en planta</title><rect class="component-hit" x="${box.x - 8}" y="${box.y - 8}" width="${box.w + 16}" height="${box.h + 16}"/><rect class="rack-plan-footprint" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="2"/><path class="rack-plan-centerline" d="M${box.x + 2} ${box.y + box.h / 2} H${box.x + box.w - 2}"/>${moduleLines}${rowLines}<rect class="component-label-bg" x="${box.x + 4}" y="${labelY - 16}" width="${Math.min(box.w - 8, Math.max(132, label.length * 4.2))}" height="15" rx="2"/><text class="component-label" x="${box.x + 9}" y="${labelY - 5}">${label}</text>${c.id === state.selectedId ? `<rect class="selection-box" x="${box.x - 10}" y="${box.y - 10}" width="${box.w + 20}" height="${box.h + 20}"/><circle class="handle" cx="${box.x - 10}" cy="${box.y - 10}" r="4"/><circle class="handle" cx="${box.x + box.w + 10}" cy="${box.y + box.h + 10}" r="4"/>` : ''}</g>`;
+  return `<g class="component rack-component rack-plan-component${selectedClass}" data-id="${c.id}" style="--system-color:${esc(c.color || '#d18a3e')}" tabindex="0" role="button" aria-label="${label}"><title>${label} · huella en planta</title><rect class="component-hit" x="${box.x - 8}" y="${box.y - 8}" width="${box.w + 16}" height="${box.h + 16}"/><rect class="rack-plan-footprint" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="2"/><path class="rack-plan-centerline" d="M${box.x + 2} ${box.y + box.h / 2} H${box.x + box.w - 2}"/>${moduleLines}${rowLines}<rect class="component-label-bg" x="${box.x + 4}" y="${labelY - 16}" width="${Math.min(box.w - 8, Math.max(132, label.length * 4.2))}" height="15" rx="2"/><text class="component-label" x="${box.x + 9}" y="${labelY - 5}">${label}</text>${state.selectedIds.includes(c.id) ? `<rect class="selection-box" x="${box.x - 10}" y="${box.y - 10}" width="${box.w + 20}" height="${box.h + 20}"/><circle class="handle" cx="${box.x - 10}" cy="${box.y - 10}" r="4"/><circle class="handle" cx="${box.x + box.w + 10}" cy="${box.y + box.h + 10}" r="4"/>` : ''}</g>`;
 }
 
 function renderDimension() {
@@ -457,14 +479,17 @@ function fitCanvas() {
   const items = [...state.components, ...(meta.room ? [{ x: 0, y: 0, w: meta.room.lengthMm * PX_PER_MM, h: meta.room.widthMm * PX_PER_MM }] : [])];
   const right = Math.max(1200, ...items.map(c => c.x + c.w + 60));
   const bottom = Math.max(640, ...items.map(c => c.y + c.h + 60));
-  svg.setAttribute('viewBox', `0 0 ${right} ${bottom}`);
-  for (const bg of svg.querySelectorAll('.canvas-bg, .grid-layer')) { bg.setAttribute('width', right); bg.setAttribute('height', bottom); }
+  const left = Math.min(0, ...items.map(c => c.x - 60)), top = Math.min(0, ...items.map(c => c.y - 60));
+  const v = state.viewBox ?? { x: left, y: top, w: right - left, h: bottom - top };
+  svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  for (const bg of svg.querySelectorAll('.canvas-bg, .grid-layer')) Object.entries({ x: -60000, y: -60000, width: 120000, height: 120000 }).forEach(([k, n]) => bg.setAttribute(k, n));
 }
 function renderDrawingView() {
   const prims = currentPrims();
   const box = bounds(prims, 600);
   svg.setAttribute('viewBox', `${box.x} ${box.y} ${box.w} ${box.h}`);
   const colors = { NAVE: '#6b7f88', ESTRUCTURA: '#e59a45', CELOSIA: '#8aa0a8', COTAS: '#6fc3ff', ANOTACIONES: '#e8ecec' };
+  for (const bg of svg.querySelectorAll('.canvas-bg, .grid-layer')) Object.entries({ x: box.x - box.w, y: box.y - box.h, width: box.w * 3, height: box.h * 3 }).forEach(([k, n]) => bg.setAttribute(k, n));
   componentsLayer.innerHTML = prims.length ? toSvg(prims, Math.max(box.w, box.h) / 70, colors) : '';
 }
 function renderRoomStatus() {
@@ -481,10 +506,6 @@ function renderComponents() {
   const room = meta.room ? `<rect class="room-outline" x="0" y="0" width="${meta.room.lengthMm * PX_PER_MM}" height="${meta.room.widthMm * PX_PER_MM}"/>` : '';
   componentsLayer.innerHTML = room + state.components.filter(c => !state.hiddenLayers[c.layer]).map(componentMarkup).join('');
   document.querySelectorAll('[data-toggle-layer]').forEach(row => { const key = row.dataset.toggleLayer, visible = !state.hiddenLayers[key]; row.setAttribute('aria-pressed', String(visible)); row.querySelector('.layer-visibility').textContent = visible ? '◉' : '○'; row.querySelector('.layer-count').textContent = String(state.components.filter(c => c.layer === key).length); });
-  componentsLayer.querySelectorAll('.component').forEach(el => {
-    el.addEventListener('pointerdown', startDrag);
-    el.addEventListener('click', () => selectComponent(el.dataset.id));
-  });
 }
 function renderFamilyFields(systemId, values = {}) {
   const host = document.querySelector('#family-fields');
@@ -496,6 +517,8 @@ function selectComponent(id) {
   state.selectedId = id;
   const c = selected();
   if (!c) return;
+  if (!state.selectedIds.includes(id)) state.selectedIds = [id];
+  document.querySelector('.inspector').classList.remove('no-selection');
   const dimensions = componentDimensions(c);
   document.querySelector('#selected-name').textContent = c.label;
   document.querySelector('#selected-code').textContent = `${c.code} · ${layerNames[c.layer]}`;
@@ -530,39 +553,13 @@ function selectComponent(id) {
   sections[1].hidden = c.type === 'annotation';
   sections[2].hidden = c.type !== 'rack';
   document.querySelector('#prop-levels').closest('label').hidden = c.type !== 'rack';
+  document.querySelector('#prop-unit').value = c.unit ?? '';
+  document.querySelector('#prop-unit-load').value = c.unitLoadKg ?? '';
   document.querySelector('#prop-height').closest('label').hidden = c.type !== 'rack';
   document.querySelector('#prop-depth').parentElement.firstChild.textContent = c.type === 'aisle' ? 'Ancho del pasillo ' : 'Profundidad D ';
   document.querySelector('.selection-symbol').textContent = c.type === 'rack' ? '▤' : c.type === 'dock' ? '⇥' : c.type === 'aisle' ? '⇆' : c.type === 'annotation' ? 'T' : '▣';
   renderComponents();
 }
-function startDrag(e) {
-  if (state.activeTool !== 'select') return;
-  const target = e.currentTarget;
-  const c = state.components.find(item => item.id === target.dataset.id);
-  if (!c) return;
-  if (state.view !== 'Planta') {
-    selectComponent(c.id);
-    showToast('Selecciona el componente; para moverlo, vuelve a Planta.');
-    return;
-  }
-  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-  const matrix = svg.getScreenCTM().inverse(); const local = pt.matrixTransform(matrix);
-  state.dragging = { id: c.id, dx: local.x - c.x, dy: local.y - c.y, before: snapshotComponents() };
-  svg.setPointerCapture(e.pointerId);
-  selectComponent(c.id);
-  e.preventDefault();
-}
-svg.addEventListener('pointermove', e => {
-  if (!state.dragging) return;
-  const c = state.components.find(item => item.id === state.dragging.id); if (!c) return;
-  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-  const matrix = svg.getScreenCTM().inverse(); const local = pt.matrixTransform(matrix);
-  const snap = state.snap ? 5 : 1;
-  c.x = Math.round((local.x - state.dragging.dx) / snap) * snap;
-  c.y = Math.round((local.y - state.dragging.dy) / snap) * snap;
-  renderComponents();
-  document.querySelector('#coords').textContent = `X ${(c.x/PX_PER_MM/1000).toFixed(2)} m   Y ${(c.y/PX_PER_MM/1000).toFixed(2)} m`;
-});
 svg.addEventListener('click', e => {
   if (state.activeTool === 'dimension') {
     const component = e.target.closest('.component');
@@ -578,21 +575,9 @@ svg.addEventListener('click', e => {
   const local = point.matrixTransform(svg.getScreenCTM().inverse());
   addComponent(state.activeTool, { x: local.x, y: local.y });
 });
-window.addEventListener('pointerup', () => {
-  if (!state.dragging) return;
-  const { before } = state.dragging;
-  if (before !== snapshotComponents()) {
-    recordHistory(before);
-    updateComponentCount();
-    showToast('Posición actualizada en el plano');
-  }
-  state.dragging = null;
-  fitCanvas();
-});
-
 function addComponent(type, position) {
   const templates = {
-    rack: { prefix:'R', type:'rack', x:350, y:235, w:1, h:1, bays:state.engineering.params.M, backToBack:state.engineering.params.layout==='doble' && !['compacta','pushback','dinamica','shuttle'].includes(state.engineering.systemId), systemType:state.engineering.systemId, familyParams:defaultFamilyParams(state.engineering.systemId), lengthMm:state.engineering.params.L, depthMm:state.engineering.params.P, heightMm:state.engineering.params.H, levels:state.engineering.params.N, loadPerLevelKg:null, load:'Carga admisible pendiente', color:'#d18a3e', layer:'estructura', label:`${engineeringSystemNames[state.engineering.systemId] || 'Sistema'} preliminar` },
+    rack: { prefix:'R', type:'rack', x:350, y:235, w:1, h:1, bays:state.engineering.params.M, backToBack:state.engineering.params.layout==='doble' && !['compacta','pushback','dinamica','shuttle'].includes(state.engineering.systemId), systemType:state.engineering.systemId, familyParams:defaultFamilyParams(state.engineering.systemId), lengthMm:state.engineering.params.L, depthMm:state.engineering.params.P, heightMm:state.engineering.params.H, levels:state.engineering.params.N, loadPerLevelKg:null, unit:state.engineering.params.unit, unitLoadKg:state.engineering.params.Q, load:'Carga admisible pendiente', color:'#d18a3e', layer:'estructura', label:`${engineeringSystemNames[state.engineering.systemId] || 'Sistema'} preliminar` },
     aisle: { prefix:'PA', type:'aisle', x:350, y:285, w:1, h:1, lengthMm:3780, depthMm:3200, aisleWidthMm:3200, heightMm:0, levels:1, loadPerLevelKg:0, color:'#5bc0be', layer:'circulacion', label:'Pasillo de maniobra' },
     annotation: { prefix:'N', type:'annotation', x:760, y:430, w:180, h:32, lengthMm:1620, depthMm:400, heightMm:0, levels:1, loadPerLevelKg:0, color:'#e0b24d', layer:'anotaciones', label:'Nueva nota técnica' },
     dock: { prefix:'M', type:'dock', x:350, y:285, w:60, h:70, lengthMm:1000, depthMm:1167, levels:1, load:null, color:'#5bc0be', layer:'circulacion', label:'Muelle de carga' },
@@ -613,7 +598,7 @@ function addComponent(type, position) {
     c.y = Math.max(0, (Math.round((position.y - c.h / 2) / snap) * snap));
   }
   recordHistory();
-  state.components.push(c); state.selectedId = c.id; state.activeTool = 'select'; updateToolButtons(); renderComponents(); selectComponent(c.id); updateComponentCount(); showToast(`${c.label} añadido al plano`);
+  state.components.push(c); state.selectedId = c.id; state.selectedIds = [c.id]; state.activeTool = 'select'; updateToolButtons(); renderComponents(); selectComponent(c.id); updateComponentCount(); showToast(`${c.label} añadido al plano`);
 }
 function updateToolButtons() { document.querySelectorAll('.rail-btn[data-tool]').forEach(btn => btn.classList.toggle('active', btn.dataset.tool === state.activeTool)); }
 function applyProps() {
@@ -632,6 +617,18 @@ function applyProps() {
     c.label = document.querySelector('#prop-label').value.trim() || c.label;
     selectComponent(c.id);
     showToast('Nota actualizada');
+    return;
+  }
+  if (c.type === 'dock' || c.type === 'guard') {
+    if (![values.lengthMm, values.depthMm].every(v => Number.isFinite(v) && v >= 100 && v <= 15000)) { showToast('Las medidas deben estar entre 100 y 15.000 mm.'); return; }
+    recordHistory();
+    c.w = values.lengthMm * PX_PER_MM; c.h = values.depthMm * PX_PER_MM;
+    c.code = document.querySelector('#prop-code').value.trim() || c.code;
+    c.label = document.querySelector('#prop-label').value.trim() || c.label;
+    c.notes = document.querySelector('#prop-notes').value;
+    c.color = document.querySelector('#prop-color').value;
+    selectComponent(c.id);
+    showToast('Propiedades aplicadas');
     return;
   }
   if (!Number.isFinite(values.lengthMm) || values.lengthMm < 900 || values.lengthMm > 15000 ||
@@ -666,7 +663,12 @@ function applyProps() {
     c.bays = bays; c.backToBack = document.querySelector('#prop-double').checked;
     c.systemType = systemId;
     c.familyParams = familyParams;
+    c.unit = document.querySelector('#prop-unit').value || undefined;
+    const unitLoad = Number(document.querySelector('#prop-unit-load').value);
+    c.unitLoadKg = unitLoad > 0 && unitLoad <= 100000 ? unitLoad : null;
     c.heightPending = values.heightMm === null;
+    // Unidad y masa se copian al resto de estanterías seleccionadas.
+    for (const other of state.components) if (other.type === 'rack' && state.selectedIds.includes(other.id)) Object.assign(other, { unit: c.unit, unitLoadKg: c.unitLoadKg });
   }
   c.code = document.querySelector('#prop-code').value.trim() || c.code;
   c.label = document.querySelector('#prop-label').value.trim() || c.label;
@@ -717,6 +719,37 @@ function calculateEngineering() {
     ...(familyLoadReferencesFor(sys.id).map(reference => ({ title: reference.title, value: reference.value, limit: reference.source, note: `${reference.applicability} Límite: ${reference.limitation}` }))),
   ];
   return { sys, p, positionsEstimate, linear, declaredGoodsLoadKg, loadEstimate, checks };
+}
+// Demanda calculada con la geometría y la carga de cada estantería dibujada.
+function rackEstimate(c) {
+  const sys = engineeringCatalog.find(s => s.id === c.systemType) ?? engineeringCatalog[0];
+  const unitId = sys.id === 'movil' ? 'archivo' : c.unit ?? null;
+  const unit = engUnits[unitId] ?? { w: 0, d: 0 };
+  return { sys, unitId, loadPerUnitKg: c.unitLoadKg ?? null,
+    estimate: estimateEngineeringLoad({ systemId: sys.id, lengthMm: c.lengthMm, depthMm: c.depthMm, levels: c.levels, modules: c.bays,
+      layout: c.backToBack ? 'doble' : 'simple', unitWidthMm: unit.w, unitDepthMm: unit.d, loadPerUnitKg: c.unitLoadKg ?? null, clearanceMm: sys.minX }) };
+}
+function insertSystem(id) {
+  if (state.engineering.systemId !== id) selectEngineeringSystem(id);
+  state.activeTool = 'rack';
+  updateToolButtons();
+  showToast(`${engineeringSystemNames[id]}: haz clic en el plano para colocarlo`);
+}
+function changeSystem(id) {
+  const racks = state.components.filter(c => c.type === 'rack' && state.selectedIds.includes(c.id));
+  if (!racks.length) { showToast('Selecciona una o varias estanterías.'); return; }
+  const sys = engineeringCatalog.find(s => s.id === id);
+  recordHistory();
+  for (const c of racks) {
+    c.systemType = id;
+    c.familyParams = defaultFamilyParams(id);
+    c.label = `${sys.name} preliminar`;
+    c.unit = sys.defaults.unit;
+    if (['compacta', 'pushback', 'dinamica', 'shuttle', 'entreplanta'].includes(id)) c.backToBack = false;
+    sizeItem(c);
+  }
+  refreshSelection();
+  showToast(`${racks.length} estantería(s) cambiadas a ${sys.name}. Revisa sus medidas.`);
 }
 function renderEngineeringPanel() {
   const sys=currentEngineeringSystem(), m=calculateEngineering(), category=state.engineering.category;
@@ -825,7 +858,7 @@ function bomRows() {
     { ...row(7, 'EST-07', 'Anclajes a solera', null, 'ud', 'Tipo, cantidad y capacidad pendientes de cálculo'), quantityLabel: 'Pendiente de fuente y cálculo' },
   ] : [];
   if (catalog && conventional.length) {
-    const { total, missing } = bracingTotals(conventional.map(c => ({ code: c.code, systemType: c.systemType, bays: c.bays, bayClearMm: c.lengthMm, depthMm: c.depthMm, levels: c.levels, backToBack: c.backToBack, heightMm: componentDimensions(c).heightMm })), catalog);
+    const { total, missing } = bracingTotals(conventional.map(c => ({ code: c.code, systemType: c.systemType, bays: c.bays, bayClearMm: c.lengthMm, depthMm: c.depthMm, levels: c.levels, backToBack: c.backToBack, heightMm: c.heightMm ?? 0 })), catalog);
     const partial = missing.length ? 'parcial: faltan alturas' : undefined;
     const piece = (mark, code, description, quantity) => ({ ...row(mark, code, description, quantity, 'ud', `Dato importado de ${catalog.sourceDocument}`), quantityLabel: partial && `${quantity} (${partial})` });
     rows.splice(1, 1,
@@ -868,7 +901,7 @@ function buildBomDxf() {
   sheetText(parts,300,280,'CONFIGURACION DE RACKS · mm',2.5);
   state.components.filter(c => c.type === 'rack').forEach((c,i) => {
     const d = componentDimensions(c);
-    sheetText(parts,300,268-i*10,`${c.code} · L${d.lengthMm} D${d.depthMm} H${d.heightMm} · N${c.levels} · carga declarada ${d.loadPerLevelKg == null ? 'sin dato' : `${d.loadPerLevelKg} kg/nivel`}`,2);
+    sheetText(parts,300,268-i*10,`${c.code} · L${d.lengthMm} D${d.depthMm} H${c.heightMm == null ? ' pendiente' : d.heightMm} · N${c.levels} · carga declarada ${d.loadPerLevelKg == null ? 'sin dato' : `${d.loadPerLevelKg} kg/nivel`}`,2);
   });
   sheetText(parts,20,280,'MARCA / CODIGO',2.5);
   sheetText(parts,70,280,'DENOMINACION',2.5);
@@ -906,7 +939,7 @@ function rackConfigurationRows() {
   return state.components.filter(c => c.type === 'rack').map(c => {
     const d = componentDimensions(c);
     const declared = d.loadPerLevelKg == null ? 'Sin dato declarado' : `${d.loadPerLevelKg.toLocaleString('es-ES')} kg/nivel declarados (no admisibles)`;
-    return `<tr><td>${esc(c.code)}</td><td>${d.lengthMm} × ${d.depthMm} × ${d.heightMm} mm</td><td>${c.levels}</td><td>${declared}</td></tr>`;
+    return `<tr><td>${esc(c.code)}</td><td>${d.lengthMm} × ${d.depthMm} mm · H ${heightLabel(c)}</td><td>${c.levels}</td><td>${declared}</td></tr>`;
   }).join('');
 }
 function bomPdf() {
@@ -939,14 +972,20 @@ function refreshExportModal() {
   renderSourceRegistry();
 }
 function technicalReportModel() {
-  const scenario = calculateEngineering();
+  const reportRack = viewRack();
+  // Con estanterías dibujadas, la memoria describe el plano; sin ellas, el escenario del panel.
+  let scenario = calculateEngineering();
+  if (reportRack) {
+    const r = rackEstimate(reportRack);
+    scenario = { sys: r.sys, loadEstimate: r.estimate, p: { L: reportRack.lengthMm, H: reportRack.heightMm, P: reportRack.depthMm, N: reportRack.levels, M: reportRack.bays,
+      Q: r.loadPerUnitKg, unit: r.unitId ?? 'pendiente', equip: state.engineering.params.equip, layout: reportRack.backToBack ? 'doble' : 'simple' } };
+  }
   const p = scenario.p;
   const summary = buildTechnicalSummary(projectName, state.components, technicalSources.sourceCount, scenario.loadEstimate);
   const unitName = { europalet: 'Europalet EPAL · 800 × 1200 mm', industrial: 'Palet industrial · 1000 × 1200 mm', caja_euro: 'Caja Eurobox · 600 × 400 mm', carga_larga: 'Perfil / haz largo', archivo: 'Bandeja de archivo / documentos' }[p.unit] || p.unit;
   const loadUnitLabel = scenario.sys.id === 'movil' ? 'bandeja' : 'posición';
   const equipmentName = { contrapesada: 'Carretilla contrapesada', retractil: 'Carretilla retráctil', trilateral: 'Trilateral VNA', transelevador: 'Transelevador AS/RS', manual: 'Operario / carro' }[p.equip] || p.equip;
   const layoutName = p.layout === 'doble' ? 'Doble / bloque enfrentado' : 'Simple / adosada a muro';
-  const reportRack = viewRack();
   const requestedLoadText = scenario.loadEstimate.requestedGoodsKgPerLevel == null
     ? 'La demanda solicitada por nivel está pendiente de datos suficientes.'
     : `La demanda geométrica solicitada es ${scenario.loadEstimate.requestedGoodsKgPerLevel.toLocaleString('es-ES')} kg/nivel; no representa capacidad resistente.`;
@@ -958,7 +997,7 @@ function technicalReportModel() {
     return `${c.code} ${familyName}: ${c.bays} módulos, ${c.levels} niveles, L ${d.lengthMm} mm, H ${c.heightMm == null ? 'pendiente' : `${d.heightMm} mm`}, P ${d.depthMm} mm${familyFields ? `; ${familyFields}` : ''}`;
   });
   const drawnSystemsText = drawnSystems.length ? ` Sistemas dibujados: ${drawnSystems.join(' | ')}.` : ' No hay sistemas de almacenaje dibujados.';
-  const generatedDescription = `Propuesta preliminar ${scenario.sys.name} (${scenario.sys.code}). Configuración del escenario de ingeniería: ${p.M} módulos, ${p.N} niveles, ${dimensionsText}; unidad de carga ${unitName}; disposición ${layoutName}; equipo ${equipmentName}.${drawnSystemsText} ${requestedLoadText} La capacidad admisible y la masa propia de estructura quedan pendientes de fabricante e ingeniería.`;
+  const generatedDescription = `Propuesta preliminar ${scenario.sys.name} (${scenario.sys.code}). ${reportRack ? `Estantería de referencia ${reportRack.code}` : 'Escenario de ingeniería'}: ${p.M} módulos, ${p.N} niveles, ${dimensionsText}; unidad de carga ${unitName}; disposición ${layoutName}; equipo ${equipmentName}.${drawnSystemsText} ${requestedLoadText} La capacidad admisible y la masa propia de estructura quedan pendientes de fabricante e ingeniería.`;
   const systemDescription = meta.systemDescription.trim()
     ? `${generatedDescription}\n\nAporte técnico: ${meta.systemDescription.trim()}`
     : generatedDescription;
@@ -977,7 +1016,7 @@ function technicalReportModel() {
     const d = componentDimensions(c);
     const familyName = engineeringSystemNames[c.systemType] ?? c.systemType ?? 'Pendiente';
     const familyFields = (systemFamilyFields[c.systemType] ?? []).map(def => `${def.label}: ${c.familyParams?.[def.key] == null ? 'pendiente' : `${c.familyParams[def.key]} ${def.unit}`}`).join('; ');
-    return { code: c.code, family: familyName, dimensions: `${d.lengthMm} × ${d.depthMm} × ${c.heightMm == null ? 'altura pendiente' : `${d.heightMm} mm`}`, quantity: `${c.bays} módulos · ${c.levels} niveles`, spec: [familyFields, d.loadPerLevelKg == null ? 'Carga por nivel no declarada' : `${d.loadPerLevelKg.toLocaleString('es-ES')} kg/nivel declarados (no admisibles)`].filter(Boolean).join(' · ') };
+    return { code: c.code, family: familyName, dimensions: `${d.lengthMm} × ${d.depthMm} × ${c.heightMm == null ? 'altura pendiente' : `${d.heightMm} mm`}`, quantity: `${c.bays} módulos · ${c.levels} niveles`, spec: [familyFields, rackEstimate(c).estimate.requestedGoodsKgPerLevel == null ? 'Demanda estimada por nivel pendiente' : `Demanda estimada ${rackEstimate(c).estimate.requestedGoodsKgPerLevel.toLocaleString('es-ES')} kg/nivel (no es capacidad)`, d.loadPerLevelKg == null ? 'Carga por nivel no declarada' : `${d.loadPerLevelKg.toLocaleString('es-ES')} kg/nivel declarados (no admisibles)`].filter(Boolean).join(' · ') };
   });
   const familyRows = Object.entries(summary.familyCounts).map(([family, count]) => ({ family: engineeringSystemNames[family] ?? family, quantity: String(count), status: 'Diseño preliminar · sin validación de capacidad' }));
   const components = bomRows().map(item => ({ code: item.code, description: item.description, quantity: `${displayQuantity(item)} ${item.unit}`, manufacturer: item.material, mass: 'Pendiente', source: item.refs }));
@@ -992,7 +1031,7 @@ function technicalReportModel() {
     racks,
     familyRows,
     components,
-    references: familyLoadReferencesFor(scenario.sys.id),
+    references: [...new Set([scenario.sys.id, ...state.components.filter(c => c.type === 'rack').map(c => c.systemType)])].flatMap(familyLoadReferencesFor),
     pending: summary.pending,
     sources,
   };
@@ -1039,7 +1078,7 @@ function openExportModal() { refreshExportModal(); document.querySelector('#expo
 
 document.addEventListener('click', e => {
   const actionEl = e.target.closest('[data-action]'); const toolEl = e.target.closest('[data-tool]'); const viewEl = e.target.closest('[data-view]');
-  if (toolEl) { state.activeTool = toolEl.dataset.tool; updateToolButtons(); showToast(state.activeTool === 'select' ? 'Herramienta de selección activa' : 'Haz clic en el plano para colocar el elemento'); return; }
+  if (toolEl) { editor.setMode(toolEl.dataset.tool); showToast(state.activeTool === 'select' ? 'Herramienta de selección activa' : 'Haz clic en el plano para colocar el elemento'); return; }
   if (viewEl) { updateView(viewEl.dataset.view); return; }
   const layerEl = e.target.closest('[data-toggle-layer]'); if (layerEl) { const key = layerEl.dataset.toggleLayer; state.hiddenLayers[key] = !state.hiddenLayers[key]; renderComponents(); return; }
   const categoryEl = e.target.closest('[data-eng-category]'); if (categoryEl) { state.engineering.category=categoryEl.dataset.engCategory; renderEngineeringPanel(); return; }
@@ -1049,8 +1088,8 @@ document.addEventListener('click', e => {
   const action = actionEl.dataset.action;
   if (action === 'grid') { state.grid = !state.grid; document.querySelector('.grid-layer').style.display = state.grid ? 'block' : 'none'; actionEl.classList.toggle('active', state.grid); showToast(state.grid ? 'Rejilla visible' : 'Rejilla oculta'); }
   if (action === 'snap') { state.snap = !state.snap; actionEl.classList.toggle('active', state.snap); showToast(state.snap ? 'Snap de 100 mm activo' : 'Snap desactivado'); }
-  if (action === 'zoom-in' || action === 'zoom-out') { state.zoom = Math.max(50, Math.min(150, state.zoom + (action === 'zoom-in' ? 10 : -10))); document.querySelector('.zoom-value').textContent = `${state.zoom}%`; svg.style.transform = `scale(${state.zoom/100})`; showToast(`Zoom ${state.zoom}%`); }
-  if (action === 'fit') { state.zoom = 100; svg.style.transform = 'scale(1)'; document.querySelector('.zoom-value').textContent = '100%'; showToast('Plano ajustado a la vista'); }
+  if (action === 'zoom-in' || action === 'zoom-out') editor.zoom(action === 'zoom-in' ? 1 / 1.2 : 1.2);
+  if (action === 'fit') { editor.fit(); showToast('Plano ajustado a la vista'); }
   if (action === 'undo') undo();
   if (action === 'redo') redo();
   if (action === 'engineering') openEngineering();
@@ -1060,7 +1099,7 @@ document.addEventListener('click', e => {
   if (action === 'close-inspector') document.querySelector('.workspace').classList.add('inspector-collapsed');
   if (action === 'inspector') document.querySelector('.workspace').classList.remove('inspector-collapsed');
   if (action === 'apply') applyProps();
-  if (action === 'delete') { const index = state.components.findIndex(c => c.id === state.selectedId); if (index >= 0) { recordHistory(); const removed = state.components.splice(index,1)[0]; state.selectedId = state.components[0]?.id ?? null; renderComponents(); if (state.selectedId) selectComponent(state.selectedId); updateComponentCount(); showToast(`${removed.code} eliminado`); } }
+  if (action === 'delete') editor.delete();
   if (action === 'save') saveProject();
   if (action === 'export') openExportModal();
   if (action === 'close-export') document.querySelector('#exportModal').classList.add('hidden');
@@ -1079,7 +1118,7 @@ document.addEventListener('click', e => {
     const summary = Object.entries(labels).filter(([key])=>counts[key]).map(([key,forms])=>`${counts[key]} ${forms[counts[key] === 1 ? 0 : 1]}`).join(' · ');
     showToast(summary || 'Sin elementos en el plano');
   }
-  if (action === 'help') { showToast('Atajos: V selección · D cota · N nota · ⌘S guardar · ⌘Z deshacer · ⇧⌘Z rehacer'); }
+  if (action === 'help') { showToast('Atajos: V selección · D cota · N nota · M mover · C copiar · R girar · Supr borrar · ⌘S guardar · ⌘Z deshacer · ⇧⌘Z rehacer'); }
 });
 
 document.addEventListener('focusin', e => {
@@ -1128,6 +1167,7 @@ document.addEventListener('keydown', e => {
 document.querySelector('#catalogFile').addEventListener('change', event => loadCatalogFile(event.target));
 document.querySelector('#projectFile').addEventListener('change', event => importProjectFile(event.target));
 document.querySelector('#projectName').addEventListener('change', event => {
+  recordHistory();
   projectName = cleanText(event.target.value.trim()) || DEFAULT_NAME;
   event.target.value = projectName;
   autosave();
@@ -1135,6 +1175,7 @@ document.querySelector('#projectName').addEventListener('change', event => {
 for (const id of ['#roomLength', '#roomWidth']) document.querySelector(id).addEventListener('change', () => {
   const lengthMm = Math.round(Number(document.querySelector('#roomLength').value) * 1000);
   const widthMm = Math.round(Number(document.querySelector('#roomWidth').value) * 1000);
+  recordHistory();
   meta.room = lengthMm >= 1000 && widthMm >= 1000 && lengthMm <= 1_000_000 && widthMm <= 1_000_000 ? { lengthMm, widthMm } : null;
   renderComponents();
   autosave();
@@ -1152,8 +1193,21 @@ document.querySelector('#metaScale').addEventListener('change', event => {
   document.querySelector('#export-scale-summary').textContent = meta.scale == null ? 'Auto' : `1:${meta.scale}`;
   autosave();
 });
+const editor = initEditor({
+  state, svg,
+  toast: showToast,
+  record: recordHistory,
+  snapshot: snapshotComponents,
+  refresh: refreshSelection,
+  redraw: renderComponents,
+  updateToolButtons,
+  insertSystem,
+  changeSystem,
+  coords: p => { document.querySelector('#coords').textContent = `X ${(p.x / PX_PER_MM / 1000).toFixed(2)} m   Y ${(p.y / PX_PER_MM / 1000).toFixed(2)} m`; },
+});
 state.components.forEach(sizeItem);
 loadSavedProject();
+state.selectedIds = state.selectedId ? [state.selectedId] : [];
 fillMetaInputs();
 document.querySelector('#projectName').value = projectName;
 renderComponents();

@@ -9,7 +9,7 @@ export type Prim =
 
 export interface Room { lengthMm: number; widthMm: number; }
 export interface Levels { heightMm: number; firstLevelMm: number; levelPitchMm: number; }
-export type DrawRow = Row & Levels;
+export type DrawRow = Row & Levels & { heightPending?: boolean };
 export interface PlanItem { type: string; code: string; label: string; xMm: number; yMm: number; wMm: number; hMm: number; rotated: boolean; bays?: number; bayClearMm?: number; depthMm?: number; backToBack?: boolean; }
 
 const BEAM_MM = 100;
@@ -41,8 +41,8 @@ export function elevationView(r: DrawRow): Prim[] {
   }
   // Cadena de cotas: primer nivel, separaciones y altura total.
   let previous = 0;
-  for (const z of levels) { out.push(...dimV(H - z, H - previous, -350, String(z - previous))); previous = z; }
-  out.push(...dimV(0, H, -850, `H ${H}`));
+  for (const z of r.heightPending ? [] : levels) { out.push(...dimV(H - z, H - previous, -350, String(z - previous))); previous = z; }
+  out.push(...dimV(0, H, -850, r.heightPending ? 'H pendiente (croquis)' : `H ${H}`));
   out.push(...dimH(UPRIGHT_MM, UPRIGHT_MM + r.bayClearMm, H + 350, `L ${r.bayClearMm}`));
   out.push(...dimH(0, L, H + 800, `${r.bays} mod. - ${L}`));
   out.push(text('ANOTACIONES', L / 2, -250, `ALZADO ${r.code}`));
@@ -65,7 +65,7 @@ export function profileView(r: DrawRow): Prim[] {
     }
     for (const level of levelHeights(r)) out.push(...rect('ESTRUCTURA', x, H - level, UPRIGHT_MM, BEAM_MM), ...rect('ESTRUCTURA', x + D - UPRIGHT_MM, H - level, UPRIGHT_MM, BEAM_MM));
   }
-  out.push(...dimV(0, H, -350, `H ${H}`), ...dimH(0, D, H + 350, `D ${D}`));
+  out.push(...dimV(0, H, -350, r.heightPending ? 'H pendiente (croquis)' : `H ${H}`), ...dimH(0, D, H + 350, `D ${D}`));
   if (r.backToBack) out.push(...dimH(D, D + BACK_GAP_MM, H + 350, String(BACK_GAP_MM)), ...dimH(0, total, H + 800, `TOTAL ${total}`));
   out.push(text('ANOTACIONES', total / 2, -250, `PERFIL ${r.code}`));
   return out;

@@ -5,9 +5,9 @@ describe('familias del catálogo de ingeniería', () => {
   test('incluye las nueve familias previas y la estantería móvil IM-55 del ZIP', () => {
     expect(engineeringCatalog.map(system => system.id)).toEqual([
       'convencional', 'compacta', 'pushback', 'dinamica', 'shuttle',
-      'autoportante', 'cantilever', 'media', 'ligera', 'movil',
+      'autoportante', 'cantilever', 'media', 'ligera', 'movil', 'dinamico', 'miniload', 'entreplanta',
     ]);
-    expect(engineeringCatalog.at(-1)).toMatchObject({
+    expect(engineeringCatalog.find(system => system.id === 'movil')).toMatchObject({
       code: 'ALM-10',
       category: 'archivo',
       name: 'Estantería móvil de archivo',

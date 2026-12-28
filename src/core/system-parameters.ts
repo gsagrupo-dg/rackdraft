@@ -23,6 +23,9 @@ export const systemFamilyFields: Record<string, FamilyField[]> = {
   cantilever: [field('brazosPorNivel', 'Brazos por nivel y lado', 'uds', 1, 20, 1, 2, 'Representación esquemática; cargas pendientes.'), field('alcanceBrazoMm', 'Alcance del brazo', 'mm', 100, 10000, 50, null, 'Pendiente de longitud y carga de mercancía.')],
   media: [field('bandejasPorNivel', 'Bandejas por nivel', 'uds', 1, 100, 1, 2, 'Conteo geométrico orientativo; carga pendiente.')],
   ligera: [field('bandejasPorNivel', 'Bandejas por nivel', 'uds', 1, 100, 1, 2, 'Conteo geométrico orientativo; carga pendiente.')],
+  dinamico: [field('canalesPorNivel', 'Canales por nivel', 'uds', 1, 100, 1, 4, 'Conteo esquemático; roldanas pendientes.')],
+  miniload: [field('pasillos', 'Pasillos de transelevador', 'uds', 1, 20, 1, 1, 'Configuración preliminar; equipo pendiente.')],
+  entreplanta: [field('escaleras', 'Escaleras', 'uds', 0, 20, 1, 1, 'Evacuación y normativa pendientes.')],
   movil: [field('chasis', 'Chasis móviles', 'uds', 1, 100, 1, 2, 'Configuración preliminar; carriles y accionamiento pendientes.'), field('caras', 'Caras de acceso', 'uds', 1, 2, 1, 2, 'Disposición esquemática; validar operación y seguridad.')],
 };
 

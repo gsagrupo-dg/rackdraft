@@ -76,7 +76,7 @@ describe('estimaciones preliminares por nivel', () => {
     expect(wrongFamily.referenceCandidate).toBeNull();
   });
   test('no fuerza posiciones ni carga positiva cuando la unidad no cabe', () => {
-    const result = estimateEngineeringLoad({ ...base, depthMm: 1100 });
+    const result = estimateEngineeringLoad({ ...base, depthMm: 900 });
     expect(result.unitsPerLevel).toBeNull();
     expect(result.requestedGoodsKgPerLevel).toBeNull();
     expect(result.pendingReason).toMatch(/no cabe/i);
@@ -168,8 +168,8 @@ describe('persistencia del escenario preliminar', () => {
 });
 
 describe('familias dibujables y configuración específica', () => {
-  test('ofrece definición editable para cada una de las diez familias', () => {
-    expect(Object.keys(systemFamilyFields)).toHaveLength(10);
+  test('ofrece definición editable para cada una de las trece familias', () => {
+    expect(Object.keys(systemFamilyFields)).toHaveLength(13);
     for (const family of Object.keys(systemFamilyFields)) {
       expect(defaultFamilyParams(family)).toBeDefined();
       expect(validateFamilyParams(family, defaultFamilyParams(family))).toBe(true);

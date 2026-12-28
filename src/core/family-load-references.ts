@@ -40,6 +40,15 @@ export const familyLoadReferences: Record<string, FamilyLoadReference[]> = {
     { title: 'SP-1/SP-2 · referencias documentales candidatas', source: 'Manual Técnico SP1-SP2 · tablas citadas para bandejas SP-1 y nivel SP-2', value: 'SP-1: 400/300/250/180 kg citados; el alcance por bandeja o nivel queda pendiente. SP-2: 700/550/400 kg citados bajo un título que indica carga por nivel.', applicability: 'Referencias pendientes de confirmar contra el original, fabricante, edición, modelo y configuración exacta.', limitation: 'No son capacidades admisibles ni datos aprobados para dimensionar u ofertar como capacidad del sistema.' },
     { title: 'IMPEX: soportes de bandeja', source: 'Manual Técnico IM-55 MOVIL · apartados técnicos y tablas de cargas', value: 'El soporte individual de bandeja tiene máximo citado de 75 kg; otras tablas describen 70/200 kg por bandeja y 140/400 kg por nivel según configuración.', applicability: 'Las cifras dependen de bandeja, luz y arriostramiento; el manual no permite trasladarlas genéricamente a un diseño móvil concreto.', limitation: 'No multiplicar capacidad del soporte por número de soportes ni conciliar cifras distintas sin confirmar la configuración.' },
   ],
+  dinamico: [
+    { title: 'Picking dinámico', source: 'Sin documento identificado en el inventario', value: 'Sin referencia de capacidad.', applicability: 'Familia disponible solo para implantación preliminar.', limitation: 'Capacidad, masa y especificaciones pendientes de fabricante e ingeniería.' },
+  ],
+  miniload: [
+    { title: 'Miniload', source: 'Sin documento identificado en el inventario', value: 'Sin referencia de capacidad.', applicability: 'Familia disponible solo para implantación preliminar.', limitation: 'Capacidad, masa y especificaciones pendientes de fabricante e ingeniería.' },
+  ],
+  entreplanta: [
+    { title: 'Entreplanta', source: 'Sin documento identificado en el inventario', value: 'Sin referencia de capacidad.', applicability: 'Familia disponible solo para implantación preliminar.', limitation: 'Capacidad, masa y especificaciones pendientes de fabricante e ingeniería.' },
+  ],
   movil: [
     { title: 'Declaración general de bandeja', source: 'Manual Técnico IM-55 MOVIL · revisión septiembre 2004 · pág. 3', value: '180 kg por bandeja (declaración general); la configuración asociada no queda especificada en el texto.', applicability: 'Se conserva como referencia textual, no asignada a configuración del escenario.', limitation: 'No convertir a kg/nivel, tramo, pilar o carga total de chasis.' },
     { title: 'Otras tablas IMPEX de bandejas/niveles', source: 'Manual Técnico IM-55 MOVIL · pp. 15 y 17', value: '70 kg/bandeja para carga pequeña; 120/150 kg/bandeja para normal en datos técnicos; tablas de arriostramiento citan 70/200 kg/bandeja y 140/400 kg/nivel para vigas de 1.219 mm.', applicability: 'Condicionado a tipo de carga, altura, dimensión, longitud y arriostramiento; no se vincula inequívocamente al ejemplo de dos módulos.', limitation: 'No se promedian ni concilian con 180 kg/bandeja; no asignar a móvil hasta confirmar compatibilidad de modelo y condiciones.' },

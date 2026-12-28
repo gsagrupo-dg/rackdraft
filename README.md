@@ -7,7 +7,7 @@ Aplicación web en español para que un técnico configure un escenario de almac
 ## Funciones
 
 - Lienzo SVG editable con vistas de planta, alzado y perfil; inserción, selección, arrastre, cotas, anotaciones, capas, rejilla y zoom.
-- Panel de escenario con diez familias identificadas en el catálogo y el ZIP: convencional, compacta, push-back, dinámica, shuttle, autoportante AS/RS, cantilever, media carga, ligera/picking y móvil de archivo IM-55. La variante móvil no es paletizada; el ejemplo IM-55 de p. 19 es una plantilla documental, mientras que raíles, accionamiento, bloqueos, seguridad, cargas y masas quedan pendientes de fabricante e ingeniería.
+- Panel de escenario con trece familias identificadas en el catálogo y el ZIP: convencional, compacta, push-back, dinámica, shuttle, autoportante AS/RS, cantilever, media carga, ligera/picking y móvil de archivo IM-55. La variante móvil no es paletizada; el ejemplo IM-55 de p. 19 es una plantilla documental, mientras que raíles, accionamiento, bloqueos, seguridad, cargas y masas quedan pendientes de fabricante e ingeniería.
 - Configuración de geometría, mercancía declarada, unidad de carga, equipo de manutención y disposición. Calcula la demanda solicitada de mercancía por nivel y total cuando los datos alcanzan; muestra fórmula e hipótesis, y la separa de cualquier referencia documental y de la capacidad admisible.
 - Referencias SP-1/SP-2 solo como candidatas cuando longitud y fondo coinciden exactamente con sus tablas; no se extrapola ni se infiere que el escenario tenga ese modelo. Otras capacidades y masas estructurales permanecen pendientes si falta una fuente compatible.
 - Memoria técnica preliminar PDF y Word (.docx), además de desglose de componentes; masas y cantidades no sustentadas se marcan pendientes. No hay precios.
@@ -30,7 +30,7 @@ Las referencias de capacidad que sí se muestran están delimitadas por su magni
 - **Media carga y ligera/picking:** tablas SP-1 (400/300/250/180 kg/nivel para 750/900/1.050/1.266 mm) y SP-2 (700/550/400 kg/nivel para 1.500/1.800/2.100 mm) solo generan una referencia candidata ante coincidencia exacta de longitud y fondo. El modelo y la compatibilidad del producto deben confirmarse con el fabricante; máximos citados de 3.200/5.500 kg por módulo no se suman a la carga por nivel.
 - **Móvil IMPEX:** se conservan por separado las distintas referencias de bandeja, nivel, tramo y chasis; no se concilian ni se asignan automáticamente a un escenario.
 
-En las diez familias la **capacidad admisible** y la **masa propia de estructura** permanecen pendientes de confirmación de fabricante e ingeniería. Antes de convertir cualquier referencia en regla o dato de cálculo, hay que revisar la configuración aplicable y la fuente original; si falta respaldo, el dato permanece pendiente.
+En las trece familias la **capacidad admisible** y la **masa propia de estructura** permanecen pendientes de confirmación de fabricante e ingeniería. Antes de convertir cualquier referencia en regla o dato de cálculo, hay que revisar la configuración aplicable y la fuente original; si falta respaldo, el dato permanece pendiente.
 
 ## Ejecución local
 
@@ -55,3 +55,16 @@ pnpm build
 Los proyectos se guardan en el almacenamiento local del navegador y pueden descargarse en JSON para trasladarlos manualmente. No hay sincronización entre dispositivos, autenticación, colaboración multiusuario ni almacenamiento central. No se incluye cálculo estructural, certificación, validación de instalación ni firma técnica. El catálogo y las configuraciones tipo son ayudas de predimensionado, no autorización para construir o instalar.
 
 Las elevaciones y el desglose de familias distintas de la convencional son preliminares y esquemáticos. Las cantidades calculadas son recuentos geométricos orientativos; no son una lista de suministro validada. La memoria reserva como pendientes capacidad admisible, masa propia, especificaciones y comprobaciones que carezcan de respaldo suficiente.
+
+## Edición de la planta
+
+| Acción | Cómo |
+| --- | --- |
+| Seleccionar varios | Mayús/Ctrl + clic, o recuadro (izquierda→derecha contiene; derecha→izquierda toca) |
+| Mover / copiar con punto base | `M` / `C`, marcar base y destino, o escribir `dx,dy` en mm |
+| Copiar, pegar, duplicar, todo | Ctrl+C, Ctrl+V, Ctrl+D, Ctrl+A |
+| Girar 90°, borrar, cancelar | `R`, `Supr`, `Esc` |
+| Desplazar 100 mm (1000 mm) | Flechas (con Mayús) |
+| Zoom / encuadre | Rueda / botón central o Espacio + arrastrar |
+
+En la línea de órdenes: `M`, `CO`, `E`, `RO`, `MI`, `AR`, `AL`, `DI`, `TODO`, `Z`.
